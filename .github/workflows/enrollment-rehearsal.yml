@@ -2,6 +2,8 @@ name: Enrollment rehearsal
 on:
   push:
     paths:
+      - 'src/index.css'
+      - 'public/assets/brand/clinical-sos-horizontal.jpg'
       - 'tools/enrollment/**'
       - 'tests/enrollment-automation.test.mjs'
       - '.github/workflows/enrollment-rehearsal.yml'
