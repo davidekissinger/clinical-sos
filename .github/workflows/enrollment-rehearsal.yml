@@ -1,0 +1,28 @@
+name: Enrollment rehearsal
+on:
+  push:
+    paths:
+      - 'tools/enrollment/**'
+      - 'tests/enrollment-automation.test.mjs'
+      - '.github/workflows/enrollment-rehearsal.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/enrollment-automation.test.mjs
+      - run: node tools/enrollment/build.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: enrollment-rehearsal
+          path: ClinicalSOS_Enrollment_Demo.html
+          if-no-files-found: error
