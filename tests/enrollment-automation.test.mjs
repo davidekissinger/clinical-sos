@@ -58,3 +58,16 @@ test('offline dashboard bundles and parses without external requests',()=>{
  assert.doesNotMatch(html,/\/\*RULES\*\/|<script[^>]*src=|fetch\(/)
  new Script(html.split('<script type="module">')[1].split('</script>')[0])
 })
+import {readFileSync} from 'node:fs'
+test('offline build preserves the portal logo and current site typography and colors',()=>{
+ const html=build()
+ const asset=readFileSync(new URL('../public/assets/brand/clinical-sos-horizontal.jpg',import.meta.url))
+ const css=readFileSync(new URL('../src/index.css',import.meta.url),'utf8')
+ assert.ok(html.includes('data:image/jpeg;base64,'+asset.toString('base64')))
+ for(const key of ['primary','secondary','sos-deep','lavender','ring','font-body','font-heading','radius']){
+  const value=css.split('--'+key+':')[1].split(';')[0].trim()
+  assert.ok(html.includes('--'+key+':'+value+';'))
+  assert.ok(html.includes('var(--'+key+')'))
+ }
+ assert.doesNotMatch(html,/BRAND_LOGO|\/\*BRAND\*\/|#056b62|#102f3d/i)
+})
